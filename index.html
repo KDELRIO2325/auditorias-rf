@@ -134,6 +134,30 @@ tbody td.center{text-align:center}
 .pres-dd-var{font-size:11px;color:var(--ink-soft);font-weight:400;display:block}
 .pres-fecha-off{opacity:.45}
 @media (max-width:640px){.pres-dd{min-width:100% !important;width:100%}.pres-prov-panel{min-width:100%}}
+/* INDICADORES */
+.ind-filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}
+.ind-filtros label{display:block;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
+.ind-filtros input,.ind-filtros select{width:100%;padding:8px 9px;border:1.5px solid var(--border);border-radius:6px;font-size:13px;font-family:var(--font);background:var(--card);color:var(--ink)}
+#indKpis{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+#indKpis .stat-card{background:var(--card)}
+#indKpis .sx{font-size:12px;color:var(--ink-soft);margin-top:5px;line-height:1.4}
+.ind-ok{color:var(--green);font-weight:700}.ind-mal{color:var(--accent-dk);font-weight:700}
+.ind-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:0 18px}
+.ind-dos .card{min-width:0}
+.ind-chart{position:relative;height:190px;display:flex;align-items:flex-end;gap:2px;border-bottom:1.5px solid var(--border);margin-top:22px}
+.ind-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;position:relative;z-index:1}
+.ind-col i{display:block;width:min(44px,62%);background:#5b6b8c;border-radius:4px 4px 0 0;min-height:2px}
+.ind-col i.mal{background:var(--accent)}
+.ind-col b{background:var(--card);padding:0 3px;font-size:12px;margin-bottom:4px}
+.ind-meta{position:absolute;left:0;right:0;border-top:1.5px dashed var(--ink-soft)}
+.ind-ejes{display:flex;gap:2px;margin-top:6px}
+.ind-ejes div{flex:1;text-align:center;font-size:11px;color:var(--ink-soft);min-width:0;line-height:1.45}
+.ind-barra{display:flex;align-items:center;gap:8px;min-width:130px}
+.ind-barra u{display:block;height:10px;background:#5b6b8c;border-radius:0 4px 4px 0;min-width:2px;text-decoration:none}
+.ind-barra u.mal{background:var(--accent)}
+.ind-tabla td.txt{white-space:normal;min-width:150px}
+.ind-tabla small{display:block;color:var(--ink-soft);font-size:11px;margin-top:2px}
+.ind-tabla td.num,.ind-tabla th.num{text-align:right}
 </style>
 </head>
 <body>
@@ -363,6 +387,7 @@ tbody td.center{text-align:center}
       <button class="tab-btn" onclick="switchTab('tabSetTallasAdmin',this)">Set de Tallas</button>
       <button class="tab-btn" onclick="switchTab('tabArchivo',this)">Archivo base</button>
       <button class="tab-btn" onclick="switchTab('tabPresupuesto',this)">Presupuesto</button>
+      <button class="tab-btn" onclick="switchTab('tabIndicadores',this)">Indicadores</button>
       <button class="tab-btn" onclick="switchTab('tabDepurar',this)">Depurar historial</button>
     </div>
 
@@ -801,6 +826,32 @@ tbody td.center{text-align:center}
         <div id="archivoOk" class="alert alert-success" style="display:none;margin-top:14px"></div>
         <button class="btn btn-primary" style="display:none;margin-top:10px" id="btnDescActualizado" onclick="descargarActualizado()">⬇ Descargar con estados actualizados</button>
       </div>
+    </div>
+
+    <!-- TAB: Indicadores (22 dic 2026) -->
+    <div class="tab-panel" id="tabIndicadores">
+      <div class="card">
+        <div class="flex-between" style="flex-wrap:wrap;gap:10px;margin-bottom:12px">
+          <div class="card-title" style="margin-bottom:0">Indicadores de auditorías</div>
+          <div style="display:flex;gap:8px">
+            <button class="refresh-btn" onclick="cargarIndicadores()">🔄 Actualizar</button>
+            <button class="btn btn-green btn-sm" onclick="exportarIndicadores()">Descargar Excel</button>
+          </div>
+        </div>
+        <div class="ind-filtros">
+          <div><label for="indPeriodo">Periodo</label><select id="indPeriodo" onchange="indCambioPeriodo()">
+            <option value="12m">Últimos 12 meses</option><option value="mes">Este mes</option><option value="ant">Mes anterior</option><option value="anio">Este año</option><option value="todo">Todo</option><option value="per">Personalizado</option></select></div>
+          <div><label for="indDesde">Desde</label><input type="date" id="indDesde" onchange="indFechaManual()"></div>
+          <div><label for="indHasta">Hasta</label><input type="date" id="indHasta" onchange="indFechaManual()"></div>
+          <div><label for="indMarca">Marca</label><select id="indMarca" onchange="renderIndicadores()"><option value="">Todas</option><option>Rifle</option><option>Moft</option></select></div>
+          <div><label for="indProv">Proveedor</label><select id="indProv" onchange="renderIndicadores()"><option value="">Todos</option></select></div>
+          <div><label for="indAuditor">Auditor</label><select id="indAuditor" onchange="renderIndicadores()"><option value="">Todos</option></select></div>
+          <div><label for="indPaq">Paquete</label><select id="indPaq" onchange="renderIndicadores()"><option value="">Todos</option></select></div>
+          <div><label for="indRef">Referencia</label><input type="text" id="indRef" placeholder="Ej: 109H" oninput="renderIndicadores()"></div>
+        </div>
+        <div id="indEstado" style="font-size:12px;color:var(--ink-soft);margin-top:12px"></div>
+      </div>
+      <div id="indContenido"></div>
     </div>
 
     <div class="tab-panel" id="tabDepurar">
@@ -3244,6 +3295,7 @@ function switchTab(panelId,btn){
   if (panelId==='tabSetTallasAdmin') cargarSetTallasAdmin();
   if (panelId==='tabPresupuesto') cargarPresupuesto();
   if (panelId==='tabDepurar') initDepurar();
+  if (panelId==='tabIndicadores') cargarIndicadores();
 }
 /* Pestanas del rol auditor (screenAuditor): escopadas a ese screen para no
    interferir con las pestanas del admin, que switchTab() controla de forma
@@ -5305,6 +5357,242 @@ async function depCargarBitacora(){
       +rows.map(r=>'<tr><td>'+depEsc(new Date(r.creado_en).toLocaleString('es-CO'))+'</td><td>'+depEsc(r.admin)+'</td><td>'+(r.modulo==='auditorias'?'Auditorías':'Set de Tallas')+'</td><td>'+(r.modo==='fotos'?'Solo fotos':'Filas + fotos')+'</td><td>'+depEsc(r.desde)+' a '+depEsc(r.hasta)+'</td><td class="center">'+(r.filas_borradas||0)+'</td><td class="center">'+(r.auditorias_borradas||0)+'</td><td class="center">'+(r.fotos_borradas||0)+' / '+(r.fotos_solicitadas||0)+'</td><td>'+(r.estado==='completado'?'<span class="badge badge-green">Completado</span>':'<span class="badge badge-red" title="'+depEsc(r.error||'')+'">'+depEsc(r.estado||'')+'</span>')+'</td></tr>').join('')
       +'</tbody></table></div>';
   }catch(e){el.innerHTML='<div class="alert alert-error">No se encontró la tabla de bitácora. Corra primero el archivo <b>depuracion_historial.sql</b> en Supabase.</div>';}
+}
+
+/* ══════════════════════════════════════════════════════════
+   INDICADORES DE AUDITORIAS (22 dic 2026) — por ahora solo admin
+   Lee auditoria_registro directo de Supabase (nunca escribe).
+   Reglas definidas por Kathe:
+   - Unidades auditadas  = suma de cant_lote (lote completo).
+   - Unidades rechazadas = suma de cant_lote con estado 'Rechazado'
+     (resultado TECNICO; el ajuste administrativo no lo cambia).
+   - Las reauditorias SI suman. Reauditoria = registro cuya auditoria
+     anterior (fecha previa) de la misma marca+ref+color+paquete
+     termino en Rechazado.
+   - Meta: no superar 10% de unidades rechazadas.
+   - No incluye Set de Tallas.
+   calcularIndicadores() no toca la pantalla: sirve igual para las
+   futuras vistas de proveedor y auditor.
+   ══════════════════════════════════════════════════════════ */
+const IND_META=10;
+const IND_IDS_PRUEBA=[3]; // registros de prueba (id de auditoria_registro)
+/* Nombres que claveProvPres() no alcanza a unir. clave -> nombre a mostrar */
+const IND_ALIAS_PROV={
+  INDUSTRIASCATNAT:'CAT NAT',CATNAT:'CAT NAT',
+  ALIANTEXINTEGRAL:'ALIANTEX',ALIANTEX:'ALIANTEX',
+  CITRADINGEXPRESS:'TRADING',TRADING:'TRADING',
+  DYNTEXTIFULL:'DYN',DYN:'DYN'
+};
+/* Defectos equivalentes. Solo agrupa en el reporte: no cambia registros ni catalogo. */
+const IND_GRUPOS_DEF=[
+  {nombre:'Mal pulido / hilos sueltos',cat:'Confección',de:['Mal pulido','Hilos sueltos o sobrantes ( mal pulido)']},
+  {nombre:'Medidas fuera de tolerancia',cat:'Medidas',de:['Medidas fuera de tolerancia','Diferencia de medidas entre misma talla','Ancho de cuellos, puños, pretinas, fajón, perillas fuera de especificación']},
+  {nombre:'Pilling / motas',cat:'Telas',de:['Pilling (exceso de motas, impurezas o bolitas).','Pilling leve (apenas perceptible)']},
+  {nombre:'Manchas y suciedad',cat:'Acabados',de:['sucio, polvo, mancha','Mancha de aceite o grasa','Mancha de humedad u oxidación']},
+  {nombre:'Diferencia / variación de tonos',cat:'Lavandería',de:['Diferencia de tonos','Variación de tonos','Tono de lavado diferente al aprobado']},
+  {nombre:'Costura abierta, floja o reventada',cat:'Confección',de:['Costura con reviente','Costura zafada o abierta','Costura floja con riesgo de apertura']},
+  {nombre:'Talla mal identificada (marquilla / sticker)',cat:'Etiquetas',de:['Mal tallado ( marquilla talla vs instrucción lavado)','Mal tallado ( marquilla no corresponde a medidas de la prenda)','Marquilla talla no coincide con etiqueta código de barras','Sticker/adhesivo con talla incorrecta, ausente o ilegible']},
+  {nombre:'Botón, remache o aplique flojo o mal fijado',cat:'Confección',de:['Botón flojo, faltante o mal ubicado','Remaches/ Botón mal fijado ( riesgo de desprendimiento)','apliques/ remaches se desprenden (mal pegados)']}
+];
+const IND_MAPA_DEF={};
+IND_GRUPOS_DEF.forEach(g=>g.de.forEach(n=>{IND_MAPA_DEF[norm(n)]=g;}));
+const IND_VERIF=[['insumos','Insumos'],['estampado','Estampado'],['lavanderia','Lavandería'],['bordado','Bordado'],['etiqueta','Etiqueta']];
+const IND={regs:[],excl:[],unificar:true,orden:'uRech',todosDef:false,calc:null};
+const indEsc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const indN=v=>Math.round(v||0).toLocaleString('es-CO');
+const indPct=(a,b)=>b?a/b*100:0;
+const indP=v=>v.toFixed(1).replace('.',',')+'%';
+const indFecha=f=>f?f.slice(8,10)+'/'+f.slice(5,7)+'/'+f.slice(0,4):'';
+const indMes=m=>MESES_ES[+m.slice(5,7)-1].slice(0,3)+' '+m.slice(0,4);
+
+/* Quita pruebas y guardados repetidos, y marca reauditorias. Se corre sobre
+   TODO el historial (antes de filtrar) para no perder el rechazo previo. */
+function prepararIndicadores(rows){
+  const excl=[],porSol={};
+  let regs=rows.filter(r=>{
+    if(IND_IDS_PRUEBA.includes(Number(r.id))){excl.push({r,motivo:'Registro de prueba'});return false;}
+    return true;
+  }).sort((a,b)=>a.fecha<b.fecha?-1:a.fecha>b.fecha?1:Number(a.id)-Number(b.id));
+  // Repetido: misma solicitud, misma fecha y mismo resultado -> vale el ultimo guardado
+  regs.forEach(r=>(r.auditoria_ids||[]).forEach(a=>{porSol[a+'|'+r.fecha+'|'+r.estado]=r.id;}));
+  regs=regs.filter(r=>{
+    const otro=(r.auditoria_ids||[]).map(a=>porSol[a+'|'+r.fecha+'|'+r.estado]).find(id=>id!==r.id);
+    if(otro!==undefined){excl.push({r,motivo:'Repetido (se conserva el registro '+otro+')'});return false;}
+    return true;
+  });
+  const grupos={},k=s=>norm(s).replace(/\s/g,'');
+  regs=regs.map(r=>{
+    const c=claveProvPres(r.proveedor)||norm(r.proveedor);
+    const x={...r,lote:Number(r.cant_lote)||0,rech:r.estado==='Rechazado',prov:IND_ALIAS_PROV[c]||c,reaud:false,sig:null};
+    const g=[r.marca,r.referencia,r.color,r.paquete].map(k).join('|');
+    (grupos[g]=grupos[g]||[]).push(x);
+    return x;
+  });
+  // Nombre visible del proveedor: la variante mas usada (salvo alias)
+  const vars={};
+  regs.forEach(x=>{const v=vars[x.prov]=vars[x.prov]||{};const n=norm(x.proveedor);v[n]=(v[n]||0)+1;});
+  const fijos=new Set(Object.values(IND_ALIAS_PROV));
+  regs.forEach(x=>{x.provNom=fijos.has(x.prov)?x.prov:Object.entries(vars[x.prov]).sort((a,b)=>b[1]-a[1])[0][0];});
+  Object.values(grupos).forEach(g=>g.forEach(x=>{
+    const ant=g.filter(y=>y.fecha<x.fecha);
+    if(ant.length){const f=ant[ant.length-1].fecha;x.reaud=ant.some(y=>y.fecha===f&&y.rech);}
+    if(x.rech) x.sig=g.find(y=>y.fecha>x.fecha)||null;
+  }));
+  return {regs,excl};
+}
+
+function calcularIndicadores(L,unificar){
+  const nuevo=()=>({n:0,nR:0,u:0,uRech:0,re:0,pend:0});
+  const suma=(o,x)=>{o.n++;o.u+=x.lote;if(x.rech){o.nR++;o.uRech+=x.lote;if(!x.sig)o.pend++;}if(x.reaud)o.re++;};
+  const T=nuevo(),mes={},prov={},aud={},def={},cat={},crit={CRITICO:0,MAYOR:0,MENOR:0};
+  let prim=0,primOk=0,totDef=0;
+  const catDe={};(S.defectos||[]).forEach(d=>{catDe['i'+d.id]=d.categoria;catDe[norm(d.nombre)]=d.categoria;});
+  const verif=IND_VERIF.map(([c,n])=>({c,n,si:0,no:0}));
+  L.forEach(x=>{
+    suma(T,x);
+    const m=x.fecha.slice(0,7);
+    suma(mes[m]=mes[m]||nuevo(),x);
+    suma(prov[x.prov]=prov[x.prov]||Object.assign(nuevo(),{nom:x.provNom}),x);
+    suma(aud[x.auditor||'—']=aud[x.auditor||'—']||Object.assign(nuevo(),{nom:x.auditor||'—'}),x);
+    if(!x.reaud){prim++;if(!x.rech)primOk++;}
+    verif.forEach(v=>{const t=norm(x[v.c]);if(t==='CUMPLE')v.si++;else if(t==='NO CUMPLE')v.no++;});
+    const vistos=new Set();
+    (x.hallazgos||[]).forEach(h=>{
+      const q=Number(h.cantidad)||0,g=IND_MAPA_DEF[norm(h.defecto_nombre)];
+      const nom=unificar&&g?g.nombre:(h.defecto_nombre||'—').trim();
+      const ca=(unificar&&g?g.cat:null)||catDe['i'+h.defecto_id]||catDe[norm(h.defecto_nombre)]||(g&&g.cat)||'Sin categoría';
+      const d=def[nom]=def[nom]||{nom,cat:ca,q:0,auds:0,CRITICO:0,MAYOR:0,MENOR:0,de:new Set()};
+      d.q+=q;d.de.add((h.defecto_nombre||'').trim());
+      if(!vistos.has(nom)){vistos.add(nom);d.auds++;}
+      if(d[h.criterio]!==undefined){d[h.criterio]+=q;crit[h.criterio]+=q;}
+      cat[ca]=(cat[ca]||0)+q;totDef+=q;
+    });
+  });
+  let ac=0;
+  const defs=Object.values(def).sort((a,b)=>b.q-a.q||a.nom.localeCompare(b.nom));
+  defs.forEach(d=>{ac+=d.q;d.p=indPct(d.q,totDef);d.ac=indPct(ac,totDef);});
+  return {T,prim,primOk,totDef,crit,verif,defs,
+    mes:Object.keys(mes).sort().map(m=>({m,...mes[m]})),
+    prov:Object.values(prov),aud:Object.values(aud).sort((a,b)=>b.n-a.n),
+    cat:Object.entries(cat).sort((a,b)=>b[1]-a[1]),
+    rech:L.filter(x=>x.rech).sort((a,b)=>a.fecha<b.fecha?1:-1)};
+}
+
+async function cargarIndicadores(){
+  const est=document.getElementById('indEstado');
+  est.textContent='Cargando registros...';
+  try{
+    // Sin fotos: solo las columnas que usa el reporte
+    const rows=await sb('/rest/v1/auditoria_registro?select=id,fecha,auditor,proveedor,marca,oc_om,referencia,paquete,color,canales,auditoria_ids,cant_lote,hallazgos,insumos,estampado,lavanderia,bordado,etiqueta,estado,creado_en&order=id.asc');
+    if(!(S.defectos||[]).length) await cargarDefectos();
+    const p=prepararIndicadores((rows||[]).filter(r=>r.fecha));
+    IND.regs=p.regs;IND.excl=p.excl;IND.hora=new Date();
+  }catch(e){est.textContent='No se pudieron cargar los registros. Revisa la conexión y pulsa Actualizar.';return;}
+  const llenar=(id,vals)=>{const s=document.getElementById(id),v=s.value;
+    s.innerHTML=s.options[0].outerHTML+vals.map(o=>'<option value="'+indEsc(o[0])+'">'+indEsc(o[1])+'</option>').join('');
+    s.value=v;if(s.selectedIndex<0)s.value='';};
+  const uni=f=>[...new Map(IND.regs.map(f)).entries()].filter(o=>o[0]).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'es',{numeric:true}));
+  llenar('indProv',uni(x=>[x.prov,x.provNom]));
+  llenar('indAuditor',uni(x=>[x.auditor,x.auditor]));
+  llenar('indPaq',uni(x=>[norm(x.paquete),norm(x.paquete)]));
+  if(document.getElementById('indPeriodo').value==='per') renderIndicadores(); else indCambioPeriodo();
+}
+function indCambioPeriodo(){
+  const p=document.getElementById('indPeriodo').value,h=new Date(),y=h.getFullYear(),m=h.getMonth();
+  let a='',b='';
+  if(p==='12m'){a=new Date(y,m-11,1);b=h;}
+  if(p==='mes'){a=new Date(y,m,1);b=h;}
+  if(p==='ant'){a=new Date(y,m-1,1);b=new Date(y,m,0);}
+  if(p==='anio'){a=new Date(y,0,1);b=h;}
+  if(p!=='per'){
+    document.getElementById('indDesde').value=a?localDateStr(a):'';
+    document.getElementById('indHasta').value=b?localDateStr(b):'';
+  }
+  renderIndicadores();
+}
+function indFechaManual(){document.getElementById('indPeriodo').value='per';renderIndicadores();}
+function indFiltrados(){
+  const v=id=>document.getElementById(id).value;
+  const d=v('indDesde'),h=v('indHasta'),ma=v('indMarca'),pr=v('indProv'),au=v('indAuditor'),pq=v('indPaq'),re=norm(v('indRef'));
+  return IND.regs.filter(x=>(!d||x.fecha>=d)&&(!h||x.fecha<=h)&&(!ma||x.marca===ma)&&(!pr||x.prov===pr)&&(!au||x.auditor===au)&&(!pq||norm(x.paquete)===pq)&&(!re||norm(x.referencia).includes(re)));
+}
+const indMeta=p=>p>IND_META?'<span class="ind-mal">▲ Supera la meta</span>':'<span class="ind-ok">✓ Dentro de meta</span>';
+const indBarra=(v,max,txt,mal)=>'<div class="ind-barra">'+(v?'<u class="'+(mal?'mal':'')+'" style="width:'+(v/max*80).toFixed(1)+'px"></u>':'')+'<span>'+txt+'</span></div>';
+function indOrdenProv(lista){
+  const f={uRech:o=>o.uRech,pct:o=>indPct(o.uRech,o.u),re:o=>o.re,u:o=>o.u}[IND.orden];
+  return lista.slice().sort((a,b)=>f(b)-f(a)||b.uRech-a.uRech||b.u-a.u);
+}
+function renderIndicadores(){
+  const cont=document.getElementById('indContenido');
+  const L=indFiltrados(),C=calcularIndicadores(L,IND.unificar),T=C.T;IND.calc=C;
+  const hora=IND.hora?IND.hora.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}):'';
+  document.getElementById('indEstado').innerHTML=indN(L.length)+' registros en el filtro. Datos de Supabase a las '+hora+
+    (IND.excl.length?' <details style="display:inline-block;vertical-align:top"><summary style="cursor:pointer">'+IND.excl.length+' registros excluidos del historial</summary>'+
+      IND.excl.map(e=>'<div>Registro '+e.r.id+' · '+indFecha(e.r.fecha)+' · '+indEsc(e.r.proveedor)+' · '+indEsc(e.r.referencia)+' · '+indN(e.r.cant_lote)+' unds · '+indEsc(e.motivo)+'</div>').join('')+'</details>':'');
+  if(!L.length){cont.innerHTML='<div class="card" style="font-size:13px;color:var(--ink-soft)">No hay auditorías con estos filtros. Amplía el periodo o quita algún filtro.</div>';return;}
+  const pU=indPct(T.uRech,T.u);
+  const kpi=(v,l,x)=>'<div class="stat-card"><div class="sv">'+v+'</div><div class="sl">'+l+'</div><div class="sx">'+x+'</div></div>';
+  let h='<div class="stat-row" id="indKpis">'+
+    kpi(indN(T.u),'Unidades auditadas','Suma de los lotes')+
+    kpi(indN(T.uRech),'Unidades rechazadas','Lotes con resultado Rechazado')+
+    kpi(indP(pU),'% unidades rechazadas',indMeta(pU)+' ('+IND_META+'%)')+
+    kpi(indN(T.n),'Auditorías',indN(T.nR)+' rechazadas ('+indP(indPct(T.nR,T.n))+')')+
+    kpi(indN(T.re),'Reauditorías',indP(indPct(T.re,T.n))+' de las auditorías')+
+    kpi(C.prim?indP(indPct(C.primOk,C.prim)):'—','Aprobación en primera auditoría',indN(C.primOk)+' de '+indN(C.prim))+'</div>';
+  // Tendencia
+  const tope=Math.max(IND_META*1.5,...C.mes.map(m=>indPct(m.uRech,m.u)))*1.15;
+  h+='<div class="card"><div class="card-title">% de unidades rechazadas por mes</div><div style="font-size:12px;color:var(--ink-soft)">Línea punteada: meta '+IND_META+'%. Debajo de cada mes: unidades rechazadas y auditadas.</div><div class="ind-chart"><div class="ind-meta" style="bottom:'+(IND_META/tope*100)+'%"></div>'+
+    C.mes.map(m=>{const p=indPct(m.uRech,m.u);return '<div class="ind-col" title="'+indMes(m.m)+': '+indN(m.uRech)+' de '+indN(m.u)+' unidades"><b>'+indP(p)+'</b><i class="'+(p>IND_META?'mal':'')+'" style="height:'+(p/tope*100)+'%"></i></div>';}).join('')+'</div>'+
+    '<div class="ind-ejes">'+C.mes.map(m=>'<div><strong style="color:var(--ink)">'+indMes(m.m)+'</strong><br>'+indN(m.uRech)+'<br>de '+indN(m.u)+'</div>').join('')+'</div></div>';
+  // Proveedores
+  const P=indOrdenProv(C.prov),mR=Math.max(...P.map(o=>o.uRech)),op=(v,t)=>'<option value="'+v+'"'+(IND.orden===v?' selected':'')+'>'+t+'</option>';
+  h+='<div class="card"><div class="flex-between" style="flex-wrap:wrap;gap:10px;margin-bottom:12px"><div class="card-title" style="margin:0">Ranking de proveedores</div><label style="font-size:12px;color:var(--ink-soft)">Ordenar por <select onchange="IND.orden=this.value;renderIndicadores()" style="padding:6px 8px;border:1.5px solid var(--border);border-radius:6px;font-family:var(--font)">'+
+    op('uRech','unidades rechazadas')+op('pct','% de rechazo')+op('re','reauditorías')+op('u','unidades auditadas')+'</select></label></div>'+
+    '<div class="tbl-wrap"><table class="ind-tabla"><thead><tr><th>#</th><th>Proveedor</th><th>Unds rechazadas</th><th class="num">Unds auditadas</th><th class="num">% rechazo</th><th>Meta '+IND_META+'%</th><th class="num">Auditorías</th><th class="num">Rechazadas</th><th class="num">Reauditorías</th><th class="num">% reaud.</th><th class="num">Rechazos sin reauditar</th></tr></thead><tbody>'+
+    P.map((o,i)=>{const p=indPct(o.uRech,o.u);return '<tr><td>'+(i+1)+'</td><td>'+indEsc(o.nom)+(o.n<5?'<small>Pocas auditorías</small>':'')+'</td><td>'+indBarra(o.uRech,mR,indN(o.uRech),p>IND_META)+'</td><td class="num">'+indN(o.u)+'</td><td class="num"><strong>'+indP(p)+'</strong></td><td>'+indMeta(p)+'</td><td class="num">'+o.n+'</td><td class="num">'+o.nR+'</td><td class="num">'+o.re+'</td><td class="num">'+indP(indPct(o.re,o.n))+'</td><td class="num">'+o.pend+'</td></tr>';}).join('')+'</tbody></table></div></div>';
+  // Defectos
+  const D=IND.todosDef?C.defs:C.defs.slice(0,10),mD=C.defs.length?C.defs[0].q:0;
+  h+='<div class="card"><div class="flex-between" style="flex-wrap:wrap;gap:10px;margin-bottom:6px"><div class="card-title" style="margin:0">Ranking de defectos</div><label style="font-size:13px;cursor:pointer"><input type="checkbox" '+(IND.unificar?'checked ':'')+'onchange="IND.unificar=this.checked;renderIndicadores()"> Unificar defectos parecidos</label></div>'+
+    '<div class="card-sub" style="margin-bottom:12px">'+indN(C.totDef)+' defectos encontrados en las muestras. Una prenda puede tener más de uno.</div>'+
+    (D.length?'<div class="tbl-wrap"><table class="ind-tabla"><thead><tr><th>#</th><th>Defecto</th><th>Categoría</th><th>Cantidad</th><th class="num">%</th><th class="num">% acumulado</th><th class="num">Auditorías</th><th class="num">Crítico</th><th class="num">Mayor</th><th class="num">Menor</th></tr></thead><tbody>'+
+    D.map((d,i)=>'<tr><td>'+(i+1)+'</td><td class="txt">'+indEsc(d.nom)+(d.de.size>1?'<small>Une: '+indEsc([...d.de].join(' · '))+'</small>':'')+'</td><td>'+indEsc(d.cat)+'</td><td>'+indBarra(d.q,mD,indN(d.q))+'</td><td class="num">'+indP(d.p)+'</td><td class="num">'+indP(d.ac)+'</td><td class="num">'+d.auds+'</td><td class="num">'+d.CRITICO+'</td><td class="num">'+d.MAYOR+'</td><td class="num">'+d.MENOR+'</td></tr>').join('')+'</tbody></table></div>'+
+    (C.defs.length>10?'<button class="refresh-btn" style="margin-top:10px" onclick="IND.todosDef=!IND.todosDef;renderIndicadores()">'+(IND.todosDef?'Ver solo los 10 primeros':'Ver los '+C.defs.length+' defectos')+'</button>':''):'')+'</div>';
+  // Categoria / criterio / verificaciones
+  const mini=(t,cab,filas)=>'<div class="card"><div class="card-title" style="margin-bottom:12px">'+t+'</div><div class="tbl-wrap"><table class="ind-tabla"><thead><tr>'+cab+'</tr></thead><tbody>'+filas+'</tbody></table></div></div>';
+  const mC=C.cat.length?C.cat[0][1]:0,cr=[['CRITICO','Crítico'],['MAYOR','Mayor'],['MENOR','Menor']],mK=Math.max(...cr.map(c=>C.crit[c[0]]));
+  h+='<div class="ind-dos">'+
+    mini('Defectos por categoría','<th>Categoría</th><th>Cantidad</th><th class="num">%</th>',C.cat.map(c=>'<tr><td>'+indEsc(c[0])+'</td><td>'+indBarra(c[1],mC,indN(c[1]))+'</td><td class="num">'+indP(indPct(c[1],C.totDef))+'</td></tr>').join(''))+
+    mini('Defectos por criterio','<th>Criterio</th><th>Cantidad</th><th class="num">%</th>',cr.map(c=>'<tr><td>'+c[1]+'</td><td>'+indBarra(C.crit[c[0]],mK,indN(C.crit[c[0]]))+'</td><td class="num">'+indP(indPct(C.crit[c[0]],C.totDef))+'</td></tr>').join(''))+
+    mini('Verificaciones','<th>Verificación</th><th class="num">No cumple</th><th class="num">Evaluadas</th><th class="num">% no cumple</th>',C.verif.map(v=>'<tr><td>'+v.n+'</td><td class="num">'+v.no+'</td><td class="num">'+(v.si+v.no)+'</td><td class="num">'+indP(indPct(v.no,v.si+v.no))+'</td></tr>').join(''))+
+    mini('Resultados por auditor','<th>Auditor</th><th class="num">Auditorías</th><th class="num">Unds auditadas</th><th class="num">Unds rechazadas</th><th class="num">% rechazo</th>',C.aud.map(o=>'<tr><td>'+indEsc(o.nom)+'</td><td class="num">'+o.n+'</td><td class="num">'+indN(o.u)+'</td><td class="num">'+indN(o.uRech)+'</td><td class="num">'+indP(indPct(o.uRech,o.u))+'</td></tr>').join(''))+'</div>';
+  // Detalle de rechazos
+  h+='<div class="card"><div class="card-title">Detalle de rechazos</div><div class="card-sub" style="margin-bottom:12px">'+C.rech.length+' lotes rechazados; '+T.pend+' sin reauditoría registrada.</div>'+
+    (C.rech.length?'<div class="tbl-wrap" style="max-height:420px;overflow-y:auto"><table class="ind-tabla"><thead><tr><th>Fecha</th><th>Proveedor</th><th>Marca</th><th>Ref</th><th>Color</th><th>Paq</th><th class="num">Unidades</th><th>Auditor</th><th>Siguiente auditoría</th><th></th></tr></thead><tbody>'+
+    C.rech.map(x=>'<tr><td>'+indFecha(x.fecha)+'</td><td>'+indEsc(x.provNom)+'</td><td>'+indEsc(x.marca)+'</td><td>'+indEsc(x.referencia)+'</td><td>'+indEsc(x.color)+'</td><td>'+indEsc(x.paquete)+'</td><td class="num">'+indN(x.lote)+'</td><td>'+indEsc(x.auditor)+'</td><td>'+(x.sig?indEsc(x.sig.estado)+' '+indFecha(x.sig.fecha):'<span class="ind-mal">Sin reauditar</span>')+'</td><td><button class="refresh-btn" onclick="indVerReporte('+Number(x.id)+')">Ver reporte</button></td></tr>').join('')+'</tbody></table></div>':'')+'</div>';
+  cont.innerHTML=h;
+}
+async function indVerReporte(id){
+  try{
+    const r=(await sb('/rest/v1/auditoria_registro?select=*&id=eq.'+id))[0];
+    if(!r){toast('Este registro ya no existe. Pulsa Actualizar.');return;}
+    S.reporteActual={registro:r,auditoriaId:(r.auditoria_ids||[])[0]};
+    renderModalReporte();
+    document.getElementById('modalReporte').style.display='flex';
+  }catch(e){toast('No se pudo abrir el reporte.');}
+}
+function exportarIndicadores(){
+  const L=indFiltrados();if(!L.length){toast('No hay datos para descargar con estos filtros.');return;}
+  const C=calcularIndicadores(L,IND.unificar),T=C.T,r1=v=>Math.round(v*10)/10,wb=XLSX.utils.book_new();
+  const v=id=>{const e=document.getElementById(id);return e.tagName==='SELECT'?e.options[e.selectedIndex].text:e.value;};
+  const hoja=(n,filas)=>{const w=XLSX.utils.json_to_sheet(filas);w['!cols']=Object.keys(filas[0]||{}).map(k=>({wch:Math.min(50,Math.max(k.length,...filas.map(f=>String(f[k]==null?'':f[k]).length))+2)}));XLSX.utils.book_append_sheet(wb,w,n);};
+  const base=o=>({'Auditorías':o.n,'Auditorías rechazadas':o.nR,'Unidades auditadas':o.u,'Unidades rechazadas':o.uRech,'% unidades rechazadas':r1(indPct(o.uRech,o.u)),'Reauditorías':o.re,'% reauditorías':r1(indPct(o.re,o.n)),'Rechazos sin reauditar':o.pend});
+  hoja('Resumen',[['Desde',v('indDesde')||'Inicio'],['Hasta',v('indHasta')||'Hoy'],['Marca',v('indMarca')],['Proveedor',v('indProv')],['Auditor',v('indAuditor')],['Paquete',v('indPaq')],['Referencia',v('indRef')||'Todas'],['Meta % unidades rechazadas',IND_META],...Object.entries(base(T)),['% aprobación en primera auditoría',r1(indPct(C.primOk,C.prim))],['Defectos encontrados',C.totDef]].map(x=>({Dato:x[0],Valor:x[1]})));
+  hoja('Mensual',C.mes.map(o=>({Mes:o.m,...base(o)})));
+  hoja('Proveedores',indOrdenProv(C.prov).map(o=>({Proveedor:o.nom,...base(o),'Meta':indPct(o.uRech,o.u)>IND_META?'Supera la meta':'Dentro de meta'})));
+  if(C.defs.length) hoja('Defectos',C.defs.map((d,i)=>({'#':i+1,Defecto:d.nom,'Categoría':d.cat,Cantidad:d.q,'%':r1(d.p),'% acumulado':r1(d.ac),'Auditorías':d.auds,'Crítico':d.CRITICO,Mayor:d.MAYOR,Menor:d.MENOR,Une:d.de.size>1?[...d.de].join(' · '):''})));
+  hoja('Auditores',C.aud.map(o=>({Auditor:o.nom,...base(o)})));
+  hoja('Registros',L.map(x=>({Id:x.id,Fecha:x.fecha,Marca:x.marca,Proveedor:x.provNom,Referencia:x.referencia,Color:x.color,Paquete:x.paquete,OC:x.oc_om,Canales:x.canales,'Unidades lote':x.lote,'Resultado auditoría':x.estado,'Reauditoría':x.reaud?'Sí':'No',Auditor:x.auditor,Hallazgos:(x.hallazgos||[]).map(h=>h.defecto_nombre+' ('+h.criterio+') x'+h.cantidad).join('; ')})));
+  XLSX.writeFile(wb,'Indicadores_Auditorias_'+todayStr()+'.xlsx');
 }
 </script>
 
